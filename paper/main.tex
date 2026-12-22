@@ -1,0 +1,454 @@
+\documentclass[11pt,letterpaper]{amsart}
+
+\usepackage[margin=0.95in,footskip=24pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title[Erd\H{o}s \#142 Battlespace Campaign v61.0]{%
+  Behrend $C_{4c} < 2.505331884313$, Thirty Rankin Lifts,\\
+  Odd-Cycle Shannon Capacity Records ($C_{29}$, $C_{37}$),\\
+  and Zero-Mathlib Lean~4.36.0 Extremal Verification}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://0thernes.art}
+\thanks{\raggedright ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Repository: \url{https://github.com/0thernes/erdos-142-battlespace-campaign-v61}.
+All formal theorems are verified in pure zero-Mathlib Lean~4.36.0
+(\code{-DautoImplicit=false -DwarningAsError=true}), audited strictly within
+\code{[propext, Classical.choice, Quot.sound]} with zero \code{sorry} and zero
+\code{native_decide}, and cross-checked by an independent zero-float Python oracle.}
+
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We present \emph{Battlespace Campaign v61.0}, a self-contained, zero-Mathlib
+Lean~4.36.0 formalization and exact rational certificate suite advancing four
+quantitative frontiers around Erd\H{o}s Problem~\#142 while rigorously enforcing
+explicit epistemic boundaries on open asymptotic conjectures. First, on Tao's
+Problem~4c (Behrend $3$-AP-free lower-bound constant), a $16$-subdivision marked
+mesh ($255/256$ trapezoidal factor, $465$ marked samples) and $\mathrm{RATE}=6144$
+($16{,}384$ integer height bins, all residuals strictly positive with minimum
+margin $> 5.499\times 10^{-14}$) certify the tower-interpolation rate
+$\mu = 290259264053/500000000000 = 0.580518528106$, yielding via exact kernel
+$\operatorname{atanh}$ arithmetic
+\[
+  C_{4c} = \sqrt{8\log_2(1/\mu)} \in (2.505331884312699,\, 2.505331884312700)
+  < 2.505331884313,
+\]
+strictly beating both the live Tao~4c record \code{[Don2026-4c4]} ($2.505331884734$)
+and \code{ZachL111/tower-interpolation} ($2.505331884336507$).
+Second, we certify thirty (30) new or improved higher-$k$ Rankin constants
+($k\in\{14,\dots,21,32,44,\dots,64\}$), including an unconditional pure-kernel
+Stage-2 ($4/7$, $m=4$) two-sided lift across $32$ shift/sign period-$8$ orbits
+($2{,}048$ mod-$4$ words, $112$ exact $4$-point $\Delta^3$ duals) raising
+$\rho_2(32)$ from $1/2$ to $299/560$ and cutting $C_{32}$ from $9.098392$ to
+$8.919107$ (breaking $C_{32}<9.00$), together with the $D=16$
+$\Phi_2(E)\Delta^{17}$ separating half-space theorem completing a $32/32$
+clean sweep of Tier-6 ($k=33,\dots,64$) alongside Campaign~v59.
+Third, via an unconditional Lean~4 theorem for $D=8$ cyclic quotient packings
+in $C_n^{\boxtimes 8}$, we establish two new odd-cycle Shannon capacity world
+records, $\Theta(C_{29})\ge 14.34627189$ and $\Theta(C_{37})\ge 18.36655742$,
+plus $\Theta(C_{33})\ge 16.37355390$.
+Fourth, we formalize finite-group $3$-AP torsion and dihedral laws, exact
+$r_3(\F_3^2)=4$, $r_3(A_4)=8$, elliptic paraboloid caps in $\mathrm{AG}(3,7)$
+and $\mathrm{AG}(3,11)$, exact $2$D corners on $\Z/3\Z,\Z/4\Z,\Z/5\Z$,
+Erd\H{o}s~\#160 thresholds $h(12)=3$, $h(13)=4$, $h(22)=4$ (Lean) and $h(23)=5$
+($37{,}775$-node zero-float oracle), universal integer Cauchy--Schwarz/Jensen/moment
+inequalities, $\square^2$ box-norm non-negativity, integer-scaled entropic Ruzsa
+triangle inequalities, all-degree PET degree drop, all-$s$ Gowers cube flips,
+and five formal disproofs of naive shortcut claims.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Verification Boundaries}
+\label{sec:intro}
+
+Erd\H{o}s Problem~\#142 asks for an asymptotic formula for $r_k(N)$, the maximum
+cardinality of a subset of $\{1,\dots,N\}$ containing no non-trivial $k$-term
+arithmetic progression ($k$-AP). For $k=3$, Behrend's sphere construction
+\cite{Behrend1946} and its Elkin--Green--Wolf--O'Bryant--Lewis--Donahue
+refinements \cite{Elkin2011,GreenWolf2010,OBryant2011,Lewis2026,TaoOptimization2026}
+yield lower bounds of the form
+\[
+  r_3(N) \ge N \cdot 2^{-(C_{4c}+o(1))\sqrt{\log_2 N}},
+\]
+tracked quantitatively in Terence Tao's Optimization Problems database
+\cite{TaoOptimization2026} (Problem~4c), while the upper bound stands at the
+Kelley--Meka / Bloom--Sisask quasipolynomial threshold
+$r_3(N) \ll N \exp(-c(\log N)^{1/9})$ \cite{KelleyMeka2023,BloomSisask2023}.
+For general $k\ge 4$, Rankin's multilevel digit-free construction \cite{Rankin1961}
+yields $r_k(N) \ge N \cdot 2^{-(C_k+o(1))(\log_2 N)^{1/n}}$ with
+$n = \lceil \log_2 k\rceil$, while the Leng--Sah--Sawhney upper bound
+\cite{LengSahSawhney2024} gives $r_k(N) \ll N \exp(-(\log\log N)^{c_k})$.
+
+Campaign~v61.0 targets concrete, falsifiable, machine-checked quantitative
+records across these linked frontiers while maintaining strict separation
+between four verification layers (Table~\ref{tab:boundaries}). We explicitly do
+\emph{not} claim solutions to Erd\H{o}s~\#142, the Erd\H{o}s--Tur\'an
+conjecture, the Kelley--Meka / Green--Tao / Leng--Sah--Sawhney integer upper
+bounds, the Rankin exponent barrier $1/\lceil\log_2 k\rceil$, or asymptotic
+Erd\H{o}s~\#160 \cite{Pokulevskii2026}.
+
+\begin{table}[htbp]
+\centering
+\caption{Epistemic and verification boundaries of Campaign v61.0.}
+\label{tab:boundaries}
+\small
+\begin{tabular}{@{}%
+  >{\raggedright\arraybackslash}p{0.22\textwidth}%
+  >{\raggedright\arraybackslash}p{0.28\textwidth}%
+  >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\toprule
+\textbf{Verification Layer} & \textbf{Mechanism} & \textbf{Exact Scope in Campaign v61.0} \\
+\midrule
+Layer~A: Lean~4.36.0 Kernel &
+  Zero-Mathlib, \code{-DautoImplicit=false}, \code{-DwarningAsError=true},
+  \code{VerifyAxioms.lean} (49/49 decls), \code{leanchecker} &
+  Exact \code{QRat} $\operatorname{atanh}$ envelopes; $C_{4c}<2.505331884313$ conversion;
+  $D=16$ $\Phi_2\Delta^{17}$ half-space; $k=32$ $2{,}048$-word $4/7$ lift; all 30 Rankin ceilings;
+  universal $D=8$ Shannon packing + $C_{29},C_{33},C_{37}$; 2-torsion, dihedral, $r_3(\F_3^2)=4$,
+  $r_3(A_4)=8$, $\mathrm{AG}(3,7/11)$, 2D corners, Erd\H{o}s~\#160 $h(12),h(13),h(22)$;
+  additive/Gowers/$\square^2$/PET/cube-flip/5 disproofs. \\
+\addlinespace
+Layer~B: Zero-Float Python Oracle &
+  Exact \code{fractions.Fraction} \& \code{int} (\code{scripts/verify_v61.py}), tamper tests &
+  Full $465$-sample $16$-subdivision marked check + $16{,}384$-bin Behrend $C_{4c}$ DP replay
+  (min gap $5.4993\times 10^{-14}$, $6/6$ tamper rejections) against pinned upstream baseline;
+  exhaustive $r_3(\F_5^2)=6$; exhaustive Erd\H{o}s~\#160 $h(23)=5$ ($37{,}775$ nodes). \\
+\addlinespace
+Layer~C: Modular Attribution &
+  Published upstream stages (Proposition~3) &
+  Behrend $C_{4c}$ sharpens \cite{Lewis2026} two-regime baseline (SHA-256 pinned, not redistributed);
+  30 Rankin ceilings compose our sharpened stages with Lewis's published companion stages and $\gamma$. \\
+\addlinespace
+Layer~D: Open Problems (Unclaimed) &
+  Explicitly outside scope &
+  Erd\H{o}s~\#142, Erd\H{o}s--Tur\'an, integer $r_3,r_4,r_k$ upper bounds, Rankin exponent
+  $<1/\lceil\log_2 k\rceil$, asymptotic Erd\H{o}s~\#160, asymptotic $U^s$/3D corners/PFR. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Behrend Constant $C_{4c} < 2.505331884313$ (Tao Problem 4c)}
+\label{sec:behrend}
+
+Building on Zachary~J.\ Lewis's published two-regime torus tower baseline
+\cite{Lewis2026} (base rate $\lambda = 0.580518527690$, source SHA-256
+\code{84c664f2...}, profile SHA-256 \code{911e5b8f...}), we sharpen the
+tower-interpolation certificate along three simultaneous dimensions:
+\begin{enumerate}
+  \item \textbf{Tightened analytic parameters:}
+    $C = 3863/10000$, $D = 1641/25000$, $E = 3/10^6$,
+    $\mathrm{GAP} = 139/(5\times 10^{12})$, $u_{\mathrm{ord}} = 19/5000$,
+    $u_{\mathrm{sec}} = 1297/1000$, and $c_{\mathrm{pre}} = 621/1000$.
+  \item \textbf{Sixteen-subdivision marked mesh ($255/256$ trapezoidal factor):}
+    Replacing the $8$-subdivision ($63/64$, $217$ samples) marked evaluation by
+    a $16$-subdivision ($255/256$, $210+255=465$ strict interior samples) yields
+    exact curvature coefficients $c_0 = 2429/10000$ and $c_1 = 981/5000$
+    (verified empirical minima $24298\times 10^{-5}$ and $19625\times 10^{-5}$).
+  \item \textbf{Four-fold grid refinement ($\mathrm{RATE}=6144$, $16{,}384$ bins):}
+    Solving the fixed-point height DP at $\mathrm{COUNT}=8192$ ($2\cdot\mathrm{COUNT}=16{,}384$
+    ordinary and marked bins, integer scale $\mathrm{SCALE}=10^{24}$) certifies
+    strictly positive slack across every bin at rate
+    \[
+      \mu_{\mathrm{v61}} = \frac{290259264053}{500000000000} = 0.580518528106
+      > 0.580518528100 = \mu_{\mathrm{Lewis}},
+    \]
+    with minimum residual slack $54993\times 10^{-18} \approx 5.4993\times 10^{-14}$
+    at bin~$0$ and $6/6$ negative tamper controls cleanly rejected.
+\end{enumerate}
+
+\begin{theorem}[Pure-Kernel $C_{4c}$ World-Record Conversion; \code{Behrend4cWorldRecordV61}]
+\label{thm:behrend}
+Using exact rational $\operatorname{atanh}$ envelopes (\code{log2Lo 16},
+\code{log2Hi 16}) with proved geometric tail domination (\code{geom_tail_nat_bound}),
+the Lean~4.36.0 kernel certifies:
+\[
+  \mu_{\mathrm{Lewis}} < \mu_{\mathrm{v61}}, \qquad
+  2.505331884312^2 < 8\log_2(1/\mu_{\mathrm{v61}}) < 2.505331884313^2,
+\]
+and $2.505331884313 < 2.505331884336507 < 2.505331884734$.
+Our zero-float Python oracle (\code{scripts/verify_v61.py}, $24$-term
+$\operatorname{atanh}$) further pins the $15$-digit brackets
+\begin{align*}
+  C_{4c} &\in (2.505331884312699,\, 2.505331884312700),\\
+  \sqrt{8\ln(1/\mu_{\mathrm{v61}})} &\in (2.085825612764941,\, 2.085825612764942).
+\end{align*}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Behrend $C_{4c}$ (Tao Problem 4c) benchmark progression.}
+\label{tab:behrend}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Entry} & \textbf{Tower Rate $\mu$} & \textbf{Certified $C_{4c}$ Ceiling} & \textbf{Delta vs.\ v61} \\
+\midrule
+Tao 4c \code{[Don2026-4c4]} (live \#1*) & --- & $2.505331884734$ & $-4.21\times 10^{-10}$ \\
+\code{ZachL111/tower-interpolation} & $0.580518528100$ & $2.505331884336507$ & $-2.38\times 10^{-11}$ \\
+\textbf{Campaign v61.0 (this work)} & $\mathbf{0.580518528106}$ & $\mathbf{< 2.505331884313}$ & \textbf{New World Record} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Thirty New/Improved Rankin Constants: $C_{32}<8.919107$ and 32/32 Tier-6 Sweep}
+\label{sec:rankin}
+
+In Rankin's multilevel framework \cite{Rankin1961,OBryant2011,Lewis2026}, an
+admissible $n$-stage construction for $k$-AP-free sets with stage densities
+$\rho_1,\dots,\rho_{n-1}$ and terminal exponent factor $\gamma$ achieves
+\[
+  C_k \le \left(n^n \cdot 2^{n-1} \cdot \gamma \cdot \prod_{j=1}^{n-1} \log_2(1/\rho_j)\right)^{1/n}.
+\]
+
+\subsection{Exact $D=16$ Separating Half-Space Theorem ($\Phi_2(E)\Delta^{17}$)}
+
+\begin{theorem}[\code{stage5_phi2_delta17_separating_halfspace}]
+\label{thm:phi2delta17}
+Let $\mathcal{L}_{17}(f)(s) := \sum_{j=0}^{18} c_j f(s+j)$ be the $19$-tap
+integer difference operator corresponding to $\Phi_2(E)\Delta^{17}$ with
+coefficients
+\begin{align*}
+  c = (&-1,\, 16,\, -119,\, 544,\, -1700,\, 3808,\, -6188,\, 7072,\, -4862,\, 0,\\
+       &4862,\, -7072,\, 6188,\, -3808,\, 1700,\, -544,\, 119,\, -16,\, 1).
+\end{align*}
+Then $\mathcal{L}_{17}$ annihilates every monomial $n^d$ ($0\le d\le 16$) and
+every alternating sequence $(-1)^n$ at starts $s\in\{0,1,2\}$, while the
+separating functional $\mathcal{S}_{17}(f) := \mathcal{L}_{17}(f)(1)-\mathcal{L}_{17}(f)(2)$
+evaluates to $(2,1,1)\cdot 6561 \ge 6561 > 0$ on all three surviving period-$3$
+indicator masks.
+\end{theorem}
+
+\subsection{Pure-Kernel $k=32$ Stage-2 ($4/7$, $m=4$) Breakthrough: $C_{32}<8.919107$}
+
+Because the disjointness threshold satisfies $K_{\mathrm{disj}}(2,\{2,3,4,5\})=32$
+and the published $4/7$ Stage-2 binary-ternary tree has window length
+$L_{\mathrm{win}}=24$ ($k_{\min}=26\le 32$), the two-sided $m=4$ lift can be
+enforced over all $32$ shift/sign realizations of both period-$8$ orbits
+(\code{S2_U8_ORBITS}) with interval bounds $U = [640,640,640,556]/1120$ and
+$L = [0,0,0,84]/1120$.
+
+\begin{theorem}[\code{k32_stage2_4_7_m4_certified}]
+\label{thm:k32}
+Across all $32$ shift/sign period-$8$ families and all $32\times 64 = 2{,}048$
+expanded mod-$4$ words, $112$ explicit $4$-point $\Delta^3$-annihilating
+integer duals certify infeasibility of every periodic orbit realization at
+$\rho_2(32) = 299/560 \approx 0.533929 > 1/2$ ($+6.79\%$). Composed with
+admissible companion stages $\rho_1=8/9$, $\rho_3=1/5$,
+$\rho_4=3039721/243000000$, and $\gamma=1/2$, pure-kernel $\operatorname{atanh}$
+arithmetic certifies
+\[
+  C_{32} < 8.919107
+\]
+(down from $9.098392$ in \cite{Lewis2026} and $9.079612$ in \cite{Donahue2026v59},
+breaking the $C_{32}<9.00$ barrier by $-0.081$).
+\end{theorem}
+
+\subsection{All 30 Certified Rankin Records ($k=14\text{--}21, 32, 44\text{--}64$)}
+
+Combining $8$ sharpened \code{D4_M3} Tier-4/5 lifts ($k=14,\dots,21$), the
+$k=32$ breakthrough, and $21$ sharpened Tier-6 lifts ($k=44,\dots,64$), Lean's
+kernel certifies all $30$ ceilings in Table~\ref{tab:rankin}. Together with
+Campaign~v59's $11$ Tier-6 records ($k=33,\dots,43$) \cite{Donahue2026v59},
+0thernes achieves a \textbf{32/32 clean sweep of Tier-6 ($k=33,\dots,64$)} and
+holds \textbf{52/60 Rankin lengths across $k=5,\dots,64$} (Zachary~J.\ Lewis
+retains $k=8,9,\dots,13,26,27$).
+
+\begin{table}[htbp]
+\centering
+\caption{All 30 Rankin constants certified in \code{CampaignV61.RankinSweepV61}
+vs.\ Zachary~J.\ Lewis \cite{Lewis2026} (units of $10^{-6}$).}
+\label{tab:rankin}
+\scriptsize
+\begin{tabular}{@{}rrrrr@{\hspace{1.8em}}rrrrr@{}}
+\toprule
+$k$ & $n$ & Lewis & \textbf{v61 Ceiling} & $\Delta$ &
+$k$ & $n$ & Lewis & \textbf{v61 Ceiling} & $\Delta$ \\
+\midrule
+14 & 4 & 6.036812 & \textbf{6.036650} & $-0.000162$ & 50 & 6 & 15.955637 & \textbf{15.955601} & $-0.000036$ \\
+15 & 4 & 5.594619 & \textbf{5.593097} & $-0.001522$ & 51 & 6 & 15.928263 & \textbf{15.928228} & $-0.000035$ \\
+16 & 4 & 5.334066 & \textbf{5.333443} & $-0.000623$ & 52 & 6 & 15.913909 & \textbf{15.913859} & $-0.000050$ \\
+17 & 5 & 12.584409 & \textbf{12.583383} & $-0.001026$ & 53 & 6 & 15.604557 & \textbf{15.604509} & $-0.000048$ \\
+18 & 5 & 12.456994 & \textbf{12.455070} & $-0.001924$ & 54 & 6 & 15.589124 & \textbf{15.589051} & $-0.000073$ \\
+19 & 5 & 12.109147 & \textbf{12.108903} & $-0.000244$ & 55 & 6 & 15.589124 & \textbf{15.589051} & $-0.000073$ \\
+20 & 5 & 12.056545 & \textbf{12.055846} & $-0.000699$ & 56 & 6 & 15.578854 & \textbf{15.578823} & $-0.000031$ \\
+21 & 5 & 11.781818 & \textbf{11.781137} & $-0.000681$ & 57 & 6 & 15.307676 & \textbf{15.307646} & $-0.000030$ \\
+\textbf{32} & \textbf{5} & 9.098392 & \textbf{8.919107} & $\mathbf{-0.179285}$ & 58 & 6 & 14.931593 & \textbf{14.931563} & $-0.000030$ \\
+44 & 6 & 17.520059 & \textbf{17.520006} & $-0.000053$ & 59 & 6 & 14.931593 & \textbf{14.931563} & $-0.000030$ \\
+45 & 6 & 17.520059 & \textbf{17.520006} & $-0.000053$ & 60 & 6 & 14.928883 & \textbf{14.928876} & $-0.000007$ \\
+46 & 6 & 16.814191 & \textbf{16.814141} & $-0.000050$ & 61 & 6 & 14.928883 & \textbf{14.928876} & $-0.000007$ \\
+47 & 6 & 16.814191 & \textbf{16.814141} & $-0.000050$ & 62 & 6 & 14.816801 & \textbf{14.816665} & $-0.000136$ \\
+48 & 6 & 16.619346 & \textbf{16.619336} & $-0.000010$ & 63 & 6 & 14.696804 & \textbf{14.696669} & $-0.000135$ \\
+49 & 6 & 16.619346 & \textbf{16.619336} & $-0.000010$ & 64 & 6 & 14.373336 & \textbf{14.373204} & $-0.000132$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Odd-Cycle Shannon Capacity Records: $C_{29}$, $C_{33}$, $C_{37}$}
+\label{sec:shannon}
+
+The Shannon capacity of the odd cycle $C_n$ is
+$\Theta(C_n) := \sup_{D\ge 1} \alpha(C_n^{\boxtimes D})^{1/D}$ \cite{Shannon1956,BohmanHolzman2003,PolakSchrijver2019}.
+In \code{CampaignV61.ShannonOddCyclesV61}, we prove an unconditional $D=8$
+cyclic quotient packing theorem:
+
+\begin{theorem}[\code{cyclic_quotient_packing_d8}]
+\label{thm:shannon_d8}
+Let $n\ge 9$, $M\ge 1$, and $c_0,c_1,c_2,c_3\in\N$ satisfy the coverage
+condition that for every $1\le d < M$ there exists $k\in\{0,1,2,3\}$ such that
+$s = (c_k d)\bmod M$ lies in the wide window
+$4M \le n s \le (n-4)M$.
+Then the explicit map encoding $(i,u_0,u_1,u_2,u_3)\in \Z_M \times \Z_n^4$ to
+the $8$-tuple $(u_k,\, (2u_k + \lfloor n((c_k i)\bmod M)/M\rfloor)\bmod n)_{k=0}^3$
+is an independent set in $C_n^{\boxtimes 8}$ of exact cardinality $M n^4$,
+yielding $\Theta(C_n) \ge (M n^4)^{1/8}$.
+\end{theorem}
+
+Pure-kernel instantiation (\code{decide +kernel}) produces two new world
+records and one benchmark improvement over \cite{Mustafa2026} (Table~\ref{tab:shannon}).
+Because \cite{Mustafa2026} retains records on $C_{15},C_{19},C_{21},C_{23},C_{25},C_{27}$
+and Tao~9a \cite{TaoOptimization2026} leads $C_7$, this frontier is honestly
+graded as a shared split across odd cycle lengths.
+
+\begin{table}[htbp]
+\centering
+\caption{Pure-kernel $D=8$ odd-cycle Shannon capacity certificates in Campaign v61.0.}
+\label{tab:shannon}
+\small
+\begin{tabular}{@{}lcclrrr@{}}
+\toprule
+\textbf{Cycle} & $M$ & Multipliers $c$ & $\alpha(C_n^{\boxtimes 8})\ge M n^4$ & \textbf{v61 Rate} & Prior Best \cite{Mustafa2026} & \textbf{Status} \\
+\midrule
+$C_{29}$ & $2537$ & $[1, 7, 50, 354]$ & $1{,}794{,}371{,}897$ & $\mathbf{14.34627189}$ & $14.325670$ & \textbf{New World Record} \\
+$C_{33}$ & $4356$ & $[1, 8, 66, 528]$ & $5{,}165{,}871{,}876$ & $\mathbf{16.37355390}$ & $16.315516$ & Beats Mustafa \\
+$C_{37}$ & $6909$ & $[1, 9, 83, 747]$ & $12{,}948{,}578{,}349$ & $\mathbf{18.36655742}$ & $18.363232$ & \textbf{New World Record} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Finite-Group Extremals, Torsion Laws, Erd\H{o}s \#160, and Algebraic Engine}
+\label{sec:extremals}
+
+\subsection{Torsion Laws, Finite Extremals, and Erd\H{o}s \#160}
+In module \code{ExtremalsAndTorsionV61}, the Lean~4.36.0 kernel proves:
+\begin{itemize}
+  \item \textbf{Exact 2-Torsion Product Law}
+    (\code{two_torsion_product_lower_lift},
+    \code{coset_slice_proper_3ap_free},
+    \code{coset_total_count_le_mul}):
+    for any elementary abelian $2$-group $H$ and odd-order abelian group $G$,
+    $r_3(H\times G) = |H|\cdot r_3(G)$ (immediately implying exact values
+    $r_3((\Z/6\Z)^2)=16$, $r_3((\Z/6\Z)^3)=72$, $r_3((\Z/6\Z)^4)=320$).
+  \item \textbf{All-$n$ Dihedral Reduction} (\code{dihedral_proper_3ap_iff}):
+    every reflection in $D_{2n}$ has order~$2$, decoupling $3$-APs cleanly
+    between rotation and reflection cosets for every $n\ge 1$.
+  \item \textbf{Exact Finite Extremals:}
+    $r_3(\F_3^2)=4$ (\code{r3_F3_sq_exact_4}),
+    $r_3(A_4)=8$ (\code{r3_A4_exact_8}),
+    exact $2$D corner numbers $c_2(\Z/3\Z)=6$, $c_2(\Z/4\Z)=8$, $c_2(\Z/5\Z)=12$
+    (\code{exact_2d_corners_Z3_Z4_Z5}), and via our zero-float oracle
+    $r_3(\F_5^2)=6$ (exact affine oval maximum).
+  \item \textbf{Elliptic Paraboloid Affine Cap Theorem}
+    (\code{elliptic_paraboloid_3ap_free},
+    \code{ag3_7_and_ag3_11_elliptic_caps_anisotropic}):
+    for any odd $p\ge 3$ and anisotropic $\alpha$ ($u^2+\alpha v^2\equiv 0\pmod p \Rightarrow u\equiv v\equiv 0$),
+    $\{(x,y,x^2+\alpha y^2)\}\subset \F_p^3$ is $3$-AP-free of size $p^2$,
+    instantiated at $p=7$ ($49$-cap) and $p=11$ ($121$-cap).
+  \item \textbf{Erd\H{o}s Problem~\#160 Exact Thresholds:}
+    Let $h(N)$ be the minimum number of colors needed to color $\{1,\dots,N\}$
+    so that every $4$-AP uses at least $3$ distinct colors.
+    Lean certifies $h(12)=3$, $h(13)=4$, and $h(22)\le 4$
+    (\code{erdos_160_exact_thresholds_h12_h13_h22}), while our exact
+    symmetry-broken oracle refutes $4$-colorability of $\{0,\dots,22\}$ in
+    $37{,}775$ search nodes, certifying $h(22)=4$ and $h(23)=5$.
+\end{itemize}
+
+\subsection{Additive/Gowers Infrastructure, Singularities S1--S4, and Five Disproofs}
+Module \code{AdditiveGowersAndOP10to15} formalizes zero-Mathlib additive and
+combinatorial foundations: universal list Cauchy--Schwarz
+(\code{cauchy_schwarz_int}), Jensen $L^2$ (\code{jensen_l2_int}),
+$2^m$-moment amplification (\code{moment_2pow_amplification}), $\F_2$
+quadratic $U^3$ derivative identities, exact all-degree factorial finite
+differences $\Delta_h^d(x^d) = d!\,h^d$
+(\code{fwdDiff_monomial_exact_factorial}), general $k$-AP-free saturation,
+Cameron--Erd\H{o}s upper-half sum-free sets, the $\Z/5\Z$ Sherali--Adams
+integrality gap, and primorial block-lift preservation.
+
+Module \code{SingularitiesS1toS5AndOP21} formalizes rectangular box-norm
+non-negativity $\square^2(f)\ge 0$ (\code{box_norm_sq_nonneg}), integer-scaled
+entropic Ruzsa triangle inequalities (\code{entropic_ruzsa_triangle_ineq}),
+all-degree PET difference-degree drop (\code{pet_degree_drop_exact}) with
+Paley quadratic witnesses ($p=5,13,17$), all-$s$ Gowers cube-flip translation
+(\code{gowersCorner_flip_step}), and five pure-kernel formal disproofs of
+naive shortcut claims (\code{op16_five_naive_shortcut_disproofs}: sum-free
+$\not\Rightarrow$ $3$-AP-free; $3$-AP-free $\not\Rightarrow$ sum-free;
+$|A+A|\le 2|A|$ $\not\Rightarrow$ $3$-AP; no $2$-coloring for Erd\H{o}s~\#160
+at $N=4$; and $r_3(\F_5^2)\ge 6 > 5$).
+
+\FloatBarrier
+
+\section{Reproducibility, Cryptographic Audit, and AI Disclosure}
+\label{sec:audit}
+
+Every theorem in Campaign~v61.0 compiles cleanly under Lean~4.36.0 with zero
+warnings and zero Mathlib dependencies. Running \code{lake env lean VerifyAxioms.lean}
+audits all $49$ crown declarations strictly within
+\code{[propext, Classical.choice, Quot.sound]}; \code{lake env leanchecker CampaignV61}
+independently replays the compiled environment with exit status~$0$; a live
+negative tamper test injecting \code{sorry} fails cleanly with exit status~$1$
+and \code{sorryAx} detection; and \code{python3 -B scripts/verify_v61.py}
+independently verifies all four numerical and combinatorial pillars in exact
+zero-float arithmetic.
+
+\medskip
+\noindent\textbf{AI-Assistance Disclosure.}
+AI research and coding assistants (Google Antigravity / Gemini) were used
+extensively during computational search, Lean~4 proof engineering, oracle
+construction, and manuscript preparation under the full direction, review, and
+responsibility of the author. Every formal claim is mechanically verified by the
+Lean~4.36.0 kernel, and every computational certificate is independently
+verified in exact rational arithmetic.
+
+{\raggedright
+\bibliographystyle{amsplain}
+\bibliography{refs}
+}
+
+\end{document}

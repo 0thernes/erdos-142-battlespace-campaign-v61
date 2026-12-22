@@ -1,0 +1,7 @@
+name = "erdos-142-battlespace-campaign-v61"
+version = "1.0.0"
+defaultTargets = ["CampaignV61"]
+
+[[lean_lib]]
+name = "CampaignV61"
+moreLeanArgs = ["-DautoImplicit=false", "-DwarningAsError=true"]

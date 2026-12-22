@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Erdős Problem #142 — Battlespace Campaign v61.0: Behrend C_4c World Record, 30 Rankin Higher-k Lifts (32/32 Tier-6 Sweep & C_32 < 8.92), Odd-Cycle Shannon Capacity Records (C_29, C_37), and Zero-Mathlib Lean 4.36.0 Extremal & Gowers Verification"
+message: "If you use these formal proofs, exact rational certificates, or verification scripts, please cite this repository."
+type: software
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-battlespace-campaign-v61"
+url: "https://0thernes.art"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - erdos-142
+  - behrend-construction
+  - rankin-bounds
+  - shannon-capacity
+  - lean4
+  - formal-verification
+  - additive-combinatorics
+  - erdos-160

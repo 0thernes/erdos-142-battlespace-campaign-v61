@@ -1,0 +1,6 @@
+[PASS] Pillar 1 (Behrend C_4c): MU=290259264053/500000000000 (0.580518528106), 16,384 valid integer bins, C_4c in (2.505331884312699, 2.505331884312700) < 2.505331884313 < 2.505331884336507 (ZachL111) < 2.505331884734 ([Don2026-4c4]).
+[PASS] Pillar 1 Upstream Replay: 465/465 marked samples (min ratios 24298e-5, 19625e-5), 16,384/16,384 DP bins strictly positive (min gap = 54993e-18 at bin 0), 6/6 tamper controls REJECTED!
+[PASS] Pillar 2 (30 Rankin World Records): D=16 Phi2*Delta17 separating half-space ([2,1,1]*6561), k=32 32 families / 112 Delta^3 duals / C_32 in (8.919106, 8.919107), ALL 30/30 ceilings (k=14..21, 32, 44..64) strictly beat Zachary J. Lewis in exact zero-float atanh!
+[PASS] Pillar 3 (Odd-Cycle Shannon Capacity D=8): C_29 >= 14.346271 (NEW WR, size 1,794,371,897), C_33 >= 16.373553 (beats Mustafa, size 5,165,871,876), C_37 >= 18.366557 (NEW WR, size 12,948,578,349); tamper rejected!
+[PASS] Pillar 4 (Extremals & Erdos #160): r_3(F_5^2)=6 (exhaustive), Erdos #160 exact thresholds h(12)=3, h(13)=4 (117 nodes), h(22)=4, h(23)=5 (37775 nodes exhaustive refutation)!
+=== ALL CAMPAIGN V61 ZERO-FLOAT ORACLE CHECKS PASSED ===

@@ -1,0 +1,24 @@
+{
+  "title": "Erdős Problem #142 — Battlespace Campaign v61.0: Behrend C_4c World Record, 30 Rankin Higher-k Lifts, Odd-Cycle Shannon Capacity Records (C_29, C_37), and Zero-Mathlib Lean 4.36.0 Verification",
+  "upload_type": "software",
+  "description": "Zero-Mathlib Lean 4.36.0 formalization and exact zero-float rational certificates for Campaign v61.0 on Erdős Problem #142: Behrend C_4c < 2.505331884313 (mu = 0.580518528106, 16-subdivision / 16,384-bin certificate), 30 new/improved Rankin constants (k = 14..21, C_32 < 8.919107, and k = 44..64 completing a 32/32 Tier-6 sweep), new D = 8 odd-cycle Shannon capacity records for C_29 (>= 14.346271) and C_37 (>= 18.366557) plus C_33 (>= 16.373553), finite-group 3-AP extremals and 2-torsion/dihedral laws, Erdős #160 exact thresholds h(12)=3, h(13)=4, h(22)=4, h(23)=5, and algebraic Gowers/box-norm/PET/entropic Ruzsa foundations.",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Erdos Problem 142",
+    "Behrend construction",
+    "Rankin lower bounds",
+    "Shannon capacity of odd cycles",
+    "Lean 4",
+    "Zero-Mathlib formal verification",
+    "Additive combinatorics",
+    "Erdos Problem 160"
+  ],
+  "access_right": "open"
+}

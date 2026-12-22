@@ -1,0 +1,2 @@
+_tamper_sorry_test.lean:2:8: error: declaration uses `sorry`
+'tamper_fake_claim' depends on axioms: [sorryAx]

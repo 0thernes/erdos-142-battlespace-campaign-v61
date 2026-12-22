@@ -1,0 +1,8 @@
+.lake/
+paper/build/
+__pycache__/
+*.pyc
+fresh_axioms.txt
+_tamper_sorry_test.lean
+.DS_Store
+Thumbs.db

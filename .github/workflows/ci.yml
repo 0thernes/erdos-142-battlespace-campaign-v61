@@ -1,0 +1,68 @@
+name: Zero-Mathlib Lean 4.36.0 & Oracle Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install elan and pinned Lean 4.36.0
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build zero-Mathlib Lean 4.36.0 suite (warningAsError=true, autoImplicit=false)
+        run: lake build CampaignV61
+      - name: Audit 49 crown axioms (strictly standard kernel axioms, zero sorry/native_decide)
+        run: |
+          set -euo pipefail
+          lake env lean VerifyAxioms.lean > fresh_axioms.txt
+          cat fresh_axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          txt = Path("fresh_axioms.txt").read_text(encoding="utf-8")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          reports = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", txt)
+          zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", txt)
+          assert len(reports) + len(zero_ax) == 49, f"Expected 49, got {len(reports)+len(zero_ax)}"
+          for name, raw in reports:
+              axs = {a.strip() for a in raw.split(",") if a.strip()}
+              assert axs <= allowed, f"Forbidden axiom on {name}: {axs}"
+          assert "sorryAx" not in txt and "ofReduceBool" not in txt and "Lean.trustCompiler" not in txt
+          archived = Path("audit_artifacts/verify_axioms_output.txt").read_text(encoding="utf-8")
+          assert txt.split() == archived.split(), "Fresh axiom output differs from archived artifact"
+          print("AXIOM AUDIT PASSED: 49/49 crown declarations verified.")
+          PY
+      - name: Independent kernel replay via leanchecker
+        run: lake env leanchecker --fresh CampaignV61
+      - name: Run independent zero-float Python oracle
+        run: python3 -B scripts/verify_v61.py
+      - name: Negative sorry tamper rejection test
+        run: |
+          set -euo pipefail
+          cat <<'EOF' > _tamper_sorry_test.lean
+          import CampaignV61
+          theorem tamper_fake_claim : False := by sorry
+          #print axioms tamper_fake_claim
+          EOF
+          if lake env lean -DwarningAsError=true _tamper_sorry_test.lean; then
+            echo "ERROR: sorry tamper unexpectedly passed!"
+            exit 1
+          else
+            echo "PASS: sorry tamper cleanly rejected under -DwarningAsError=true."
+          fi
+          rm -f _tamper_sorry_test.lean
+      - name: Verify SHA-256 manifest
+        run: sha256sum --strict -c CHECKSUMS.sha256
